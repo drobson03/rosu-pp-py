@@ -853,6 +853,14 @@ class DifficultyAttributes:
         """
 
     @property
+    def reading_difficult_note_count(self) -> float | None:
+        """
+        Weighted sum of reading note difficulties.
+
+        Only available for osu!.
+        """
+
+    @property
     def nested_score_per_object(self) -> float | None:
         """
         Only available for osu!.
@@ -938,7 +946,7 @@ class DifficultyAttributes:
         """
         The difficulty of the reading skill.
 
-        Only available for osu!taiko.
+        Available for osu! and osu!taiko.
         """
 
     @property
@@ -1099,6 +1107,14 @@ class PerformanceAttributes:
     def pp_flashlight(self) -> float | None:
         """
         The flashlight portion of the final pp.
+
+        Only available for osu!.
+        """
+
+    @property
+    def pp_reading(self) -> float | None:
+        """
+        The reading portion of the final pp.
 
         Only available for osu!.
         """

@@ -33,6 +33,7 @@ impl From<OsuStrains> for PyStrains {
             aim,
             aim_no_sliders,
             speed,
+            reading,
             flashlight,
         } = strains;
 
@@ -42,6 +43,7 @@ impl From<OsuStrains> for PyStrains {
             aim: Some(aim),
             aim_no_sliders: Some(aim_no_sliders),
             speed: Some(speed),
+            reading: Some(reading),
             flashlight: Some(flashlight),
             ..Self::default()
         }
