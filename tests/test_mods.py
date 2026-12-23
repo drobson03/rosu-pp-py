@@ -1,3 +1,5 @@
+import pytest
+
 import rosu_pp_py as rosu
 
 
@@ -80,3 +82,15 @@ class TestModsNone:
         perf = rosu.Performance()
         attrs = perf.calculate(rosu.Beatmap(path="tests/fixtures/test_map.osu"))
         assert attrs is not None
+
+
+class TestModsMirror:
+    @pytest.mark.parametrize("mods", ["MR", ["MR"], {"acronym": "MR"}])
+    def test_mirror_is_applied(self, mods):
+        # Mirror slightly affects osu!catch because of rounding, see osu-tools
+        map = rosu.Beatmap(path="tests/fixtures/2118524.osu")
+        attrs = rosu.Difficulty(mods=mods).calculate(map)
+        assert attrs.stars == pytest.approx(3.2340182626821274, abs=1e-10)
+        assert attrs.stars != pytest.approx(
+            rosu.Difficulty().calculate(map).stars, abs=1e-10
+        )

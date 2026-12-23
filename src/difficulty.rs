@@ -193,7 +193,7 @@ impl PyDifficulty {
 
         difficulty = match PyGameMods::extract(self.mods.as_ref(), mode, py) {
             Ok(PyGameMods::Lazer(ref mods)) => difficulty.mods(mods.clone()),
-            Ok(PyGameMods::Intermode(ref mods)) => difficulty.mods(mods),
+            Ok(PyGameMods::Intermode(mods)) => difficulty.mods(mods),
             Ok(PyGameMods::Legacy(mods)) => difficulty.mods(mods),
             Err(err) => return Err(err),
         };

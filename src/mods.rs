@@ -53,14 +53,9 @@ impl PyGameMods {
             match extract_tuple_struct_field::<Bound<'py, PyString>>(obj, "PyString", 0) {
                 Ok(acronyms) => match acronyms.to_str() {
                     Ok(acronyms) => {
-                        let intermode = GameModsIntermode::from_acronyms(acronyms);
-
-                        let mods = match intermode.checked_bits() {
-                            Some(bits) => Self::Legacy(GameModsLegacy::from_bits(bits)),
-                            None => Self::Intermode(intermode),
-                        };
-
-                        return Ok(mods);
+                        // Not turned into legacy bits because rosu-pp ignores
+                        // Mirror for those
+                        return Ok(Self::Intermode(GameModsIntermode::from_acronyms(acronyms)));
                     }
                     Err(err) => err,
                 },

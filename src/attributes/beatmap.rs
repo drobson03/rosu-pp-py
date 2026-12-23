@@ -97,7 +97,7 @@ impl PyBeatmapAttributesBuilder {
     fn build(&mut self, py: Python<'_>) -> PyResult<PyBeatmapAttributes> {
         match PyGameMods::extract(self.mods.as_ref(), self.mode, py) {
             Ok(PyGameMods::Lazer(ref mods)) => self.inner.mods(mods.clone()),
-            Ok(PyGameMods::Intermode(ref mods)) => self.inner.mods(mods),
+            Ok(PyGameMods::Intermode(mods)) => self.inner.mods(mods),
             Ok(PyGameMods::Legacy(mods)) => self.inner.mods(mods),
             Err(err) => return Err(err),
         };
