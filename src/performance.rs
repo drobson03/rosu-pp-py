@@ -19,12 +19,14 @@ use crate::{
     difficulty::PyDifficulty,
     error::ArgsError,
     mode::PyGameMode,
+    score_state::PyScoreState,
 };
 
 #[pyclass(name = "Performance")]
 #[derive(Default)]
 pub struct PyPerformance {
     pub(crate) difficulty: PyDifficulty,
+    pub(crate) state: Option<PyScoreState>,
     pub(crate) accuracy: Option<f64>,
     pub(crate) combo: Option<u32>,
     pub(crate) large_tick_hits: Option<u32>,
@@ -86,6 +88,10 @@ impl PyPerformance {
                     "fixed_hp" => fixed_hp = extract!(fixed_hp = value as "bool"),
                     "od" => od = extract!(od = value as "float"),
                     "fixed_od" => fixed_od = extract!(fixed_od = value as "bool"),
+                    "state" => {
+                        let state: Option<PyRef<'_, PyScoreState>> = extract!(state = value as "ScoreState");
+                        this.set_state(state);
+                    },
                     "accuracy" => set!(accuracy: "float"),
                     "combo" => set!(combo: "int"),
                     "large_tick_hits" => set!(large_tick_hits: "int"),
@@ -99,6 +105,12 @@ impl PyPerformance {
                     "misses" => set!(misses: "int"),
                     "legacy_total_score" => set!(legacy_total_score: "int"),
                     "hitresult_priority" => set!(hitresult_priority: "HitResultPriority"),
+                    "hitresult_generator" => {
+                        this.set_hitresult_generator(
+                            extract!(hitresult_generator = value as "HitResultGenerator"),
+                            None,
+                        );
+                    },
                 }
             }
         }
@@ -197,6 +209,11 @@ impl PyPerformance {
         self.difficulty.set_hardrock_offsets(hardrock_offsets);
     }
 
+    #[pyo3(signature = (state=None))]
+    fn set_state(&mut self, state: Option<PyRef<'_, PyScoreState>>) {
+        self.state = state.as_deref().cloned();
+    }
+
     #[pyo3(signature = (accuracy=None))]
     fn set_accuracy(&mut self, accuracy: Option<f64>) {
         self.accuracy = accuracy;
@@ -280,6 +297,7 @@ impl PyPerformance {
     fn apply<'a>(&self, mut perf: Performance<'a>, py: Python<'_>) -> PyResult<Performance<'a>> {
         let Self {
             difficulty,
+            state,
             accuracy,
             combo,
             large_tick_hits,
@@ -305,6 +323,12 @@ impl PyPerformance {
 
         perf = perf.difficulty(difficulty.try_as_difficulty(mode, py)?);
         perf = perf.hitresult_priority((*hitresult_priority).into());
+
+        // The state sets all hitresults at once so it must come first to let
+        // individually specified values take precedence.
+        if let Some(state) = state {
+            perf = perf.state(state.into());
+        }
 
         if let Some(accuracy) = accuracy {
             perf = perf.accuracy(*accuracy);

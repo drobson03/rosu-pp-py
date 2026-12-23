@@ -3,6 +3,8 @@ import pytest
 import rosu_pp_py as rosu
 from rosu_pp_py import ArgsError
 
+from .conftest import FIXTURES
+
 
 class TestPerformanceCreation:
     def test_default(self):
@@ -119,6 +121,45 @@ class TestPerformanceCalculate:
         attrs2 = perf.calculate(attrs1)
         assert attrs2 is not None
         assert attrs2.pp >= 0
+
+    def test_state(self, perf, osu_map):
+        perf.set_accuracy(95.0)
+        perf.set_misses(2)
+        expected = perf.calculate(osu_map)
+        state = expected.state
+
+        assert rosu.Performance(state=state).calculate(osu_map).pp == expected.pp
+
+        perf = rosu.Performance()
+        perf.set_state(state)
+        assert perf.calculate(osu_map).pp == expected.pp
+
+        # Individual values take precedence
+        perf.set_misses(5)
+        attrs = perf.calculate(osu_map)
+        assert attrs.state.misses == 5
+        assert attrs.pp < expected.pp
+
+        perf = rosu.Performance(state=state)
+        perf.set_state(None)
+        assert perf.calculate(osu_map).pp == rosu.Performance().calculate(osu_map).pp
+
+    def test_invalid_state_raises(self):
+        with pytest.raises(TypeError):
+            rosu.Performance(state=123)
+
+    def test_hitresult_generator_kwarg(self, perf):
+        map = rosu.Beatmap(path=str(FIXTURES / "1638954.osu"))
+        closest = rosu.HitResultGenerator.Closest
+
+        perf.set_accuracy(75.6)
+        fast_state = repr(perf.calculate(map).state)
+        perf.set_hitresult_generator(closest)
+        closest_state = repr(perf.calculate(map).state)
+        assert closest_state != fast_state
+
+        perf = rosu.Performance(accuracy=75.6, hitresult_generator=closest)
+        assert repr(perf.calculate(map).state) == closest_state
 
     def test_calculate_invalid_arg_raises(self, perf):
         with pytest.raises(ArgsError):

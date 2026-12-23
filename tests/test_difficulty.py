@@ -118,3 +118,11 @@ class TestDifficultyGradual:
         result = gradual.nth(state, 0)
         assert result is not None
         assert result.pp >= 0
+
+    def test_gradual_performance_last(self, diff, osu_map):
+        gradual = diff.gradual_performance(osu_map)
+        full = rosu.Performance().calculate(osu_map)
+        result = gradual.last(full.state)
+        assert result.pp == pytest.approx(full.pp)
+        assert gradual.n_remaining == 0
+        assert gradual.last(full.state) is None

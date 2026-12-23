@@ -30,6 +30,10 @@ impl PyGradualPerformance {
         self.inner.nth(state.into(), n).map(From::from)
     }
 
+    fn last(&mut self, state: &PyScoreState) -> Option<PyPerformanceAttributes> {
+        self.inner.last(state.into()).map(From::from)
+    }
+
     #[getter]
     fn n_remaining(&self) -> usize {
         self.inner.len()

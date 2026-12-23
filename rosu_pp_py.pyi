@@ -64,7 +64,7 @@ class Beatmap:
     """
 
     def __init__(self, **kwargs) -> None: ...
-    def convert(self, mode: GameMode, mods: GameMods | None) -> None:
+    def convert(self, mode: GameMode, mods: GameMods | None = None) -> None:
         """
         Convert the beatmap to the specified mode
 
@@ -221,7 +221,7 @@ class Difficulty:
         Returns a gradual performance calculator for the current difficulty settings
         """
 
-    def set_mods(self, mods: GameMods | None) -> None: ...
+    def set_mods(self, mods: GameMods | None = None) -> None: ...
     def set_clock_rate(self, clock_rate: float) -> None: ...
     def set_ar(self, ar: float, fixed: bool) -> None:
         """
@@ -345,6 +345,11 @@ class Performance:
             osu!stable score.
 
             Defaults to `true`.
+        `'state': ScoreState`
+            Specify all hitresults and the max combo at once.
+
+            Values that are additionally specified on their own, e.g. through
+            `misses`, take precedence over the state's value.
         `'accuracy': float`
             Set the accuracy between `0.0` and `100.0`.
         `'combo': int`
@@ -400,11 +405,17 @@ class Performance:
             Specify how hitresults should be generated.
 
             Defaults to `HitResultPriority.BestCase`.
+        `'hitresult_generator': HitResultGenerator`
+            Specify how hitresults should be generated for all modes.
+
+            Use `set_hitresult_generator` to specify it for a single mode.
+
+            Defaults to `HitResultGenerator.Fast`.
     """
 
     def __init__(self, **kwargs) -> None: ...
     def calculate(
-        self, arg: DifficultyAttributes | PerformanceAttributes | Beatmap
+        self, args: DifficultyAttributes | PerformanceAttributes | Beatmap
     ) -> PerformanceAttributes:
         """
         Calculate performance attributes.
@@ -424,7 +435,7 @@ class Performance:
         Use the current difficulty settings to create a difficulty calculator
         """
 
-    def set_mods(self, mods: GameMods | None) -> None: ...
+    def set_mods(self, mods: GameMods | None = None) -> None: ...
     def set_clock_rate(self, clock_rate: float) -> None: ...
     def set_ar(self, ar: float, fixed: bool) -> None:
         """
@@ -473,23 +484,33 @@ class Performance:
     def set_passed_objects(self, passed_objects: int) -> None: ...
     def set_hardrock_offsets(self, hardrock_offsets: bool) -> None: ...
     def set_lazer(self, lazer: bool) -> None: ...
-    def set_accuracy(self, accuracy: float | None) -> None: ...
-    def set_combo(self, combo: int | None) -> None: ...
-    def set_large_tick_hits(self, n_large_ticks: int | None) -> None: ...
-    def set_small_tick_hits(self, n_large_ticks: int | None) -> None: ...
-    def set_slider_end_hits(self, n_slider_ends: int | None) -> None: ...
-    def set_n_geki(self, n_geki: int | None) -> None: ...
-    def set_n_katu(self, n_katu: int | None) -> None: ...
-    def set_n300(self, n300: int | None) -> None: ...
-    def set_n100(self, n100: int | None) -> None: ...
-    def set_n50(self, n50: int | None) -> None: ...
-    def set_misses(self, misses: int | None) -> None: ...
-    def set_legacy_total_score(self, legacy_total_score: int | None) -> None: ...
+    def set_state(self, state: ScoreState | None = None) -> None:
+        """
+        Specify all hitresults and the max combo at once.
+
+        Values that are additionally specified on their own, e.g. through
+        `set_misses`, take precedence over the state's value.
+        """
+
+    def set_accuracy(self, accuracy: float | None = None) -> None: ...
+    def set_combo(self, combo: int | None = None) -> None: ...
+    def set_large_tick_hits(self, n_large_ticks: int | None = None) -> None: ...
+    def set_small_tick_hits(self, n_small_ticks: int | None = None) -> None: ...
+    def set_slider_end_hits(self, n_slider_ends: int | None = None) -> None: ...
+    def set_n_geki(self, n_geki: int | None = None) -> None: ...
+    def set_n_katu(self, n_katu: int | None = None) -> None: ...
+    def set_n300(self, n300: int | None = None) -> None: ...
+    def set_n100(self, n100: int | None = None) -> None: ...
+    def set_n50(self, n50: int | None = None) -> None: ...
+    def set_misses(self, misses: int | None = None) -> None: ...
+    def set_legacy_total_score(self, legacy_total_score: int | None = None) -> None: ...
     def set_hitresult_priority(
-        self, hitresult_priority: HitResultPriority | None
+        self, hitresult_priority: HitResultPriority | None = None
     ) -> None: ...
     def set_hitresult_generator(
-        self, hitresult_generator: HitResultGenerator, mode: GameMode | None = None
+        self,
+        hitresult_generator: HitResultGenerator | None,
+        mode: GameMode | None = None,
     ) -> None: ...
 
 class GradualDifficulty(Iterator):
@@ -499,6 +520,7 @@ class GradualDifficulty(Iterator):
 
     def __init__(self, difficulty: Difficulty, map: Beatmap) -> None: ...
     def __iter__(self) -> Self: ...
+    def __next__(self) -> DifficultyAttributes: ...
     def next(self) -> DifficultyAttributes | None:
         """
         Advances the iterator and returns the next attributes.
@@ -539,6 +561,12 @@ class GradualPerformance:
         `n=1` will process 2, and so on.
         """
 
+    def last(self, state: ScoreState) -> PerformanceAttributes | None:
+        """
+        Process all remaining hitobjects and calculate the final performance
+        attributes.
+        """
+
     @property
     def n_remaining(self) -> int:
         """
@@ -550,6 +578,8 @@ class BeatmapAttributesBuilder:
     Calculator for beatmap attributes considering various settings
 
     The kwargs may include any of the following:
+        `'map': Beatmap`
+            Consider the map's attributes, mode, and convert status
         `'mode': GameMode`
             Specify a gamemode
         `'is_convert': bool`
@@ -620,7 +650,7 @@ class BeatmapAttributesBuilder:
         """
 
     def set_mode(self, mode: GameMode, is_convert: bool) -> None: ...
-    def set_mods(self, mods: GameMods | None) -> None: ...
+    def set_mods(self, mods: GameMods | None = None) -> None: ...
     def set_clock_rate(self, clock_rate: float) -> None: ...
     def set_ar(self, ar: float, fixed: bool) -> None:
         """
@@ -740,7 +770,7 @@ class ScoreState:
     Amount of current misses (fruits + droplets for osu!catch).
     """
 
-    legacy_total_score: int
+    legacy_total_score: int | None
     """
     Legacy total score.
 
@@ -929,14 +959,6 @@ class DifficultyAttributes:
     def stamina(self) -> float | None:
         """
         The difficulty of the stamina skill.
-
-        Only available for osu!taiko.
-        """
-
-    @property
-    def single_color_stamina(self) -> float | None:
-        """
-        The difficulty of the single color stamina skill.
 
         Only available for osu!taiko.
         """
@@ -1138,7 +1160,7 @@ class PerformanceAttributes:
     @property
     def effective_miss_count(self) -> float | None:
         """
-        Scaled miss count based on total hits.
+        Misses including an approximated amount of slider breaks.
 
         Only available for osu!.
         """
@@ -1148,7 +1170,7 @@ class PerformanceAttributes:
         """
         Approximated unstable-rate
 
-        Only available for osu!.
+        Only *optionally* available for osu!.
         """
 
     @property
@@ -1232,7 +1254,7 @@ class Strains:
     @property
     def speed(self) -> list[float] | None:
         """
-        Strain peaks of the speed skill in osu!
+        Difficulties of the individual hitobjects of the speed skill in osu!
         """
 
     @property
@@ -1250,7 +1272,10 @@ class Strains:
     @property
     def reading(self) -> list[float] | None:
         """
-        Strain peaks of the reading skill in osu!taiko.
+        Strain values of the reading skill in osu! and osu!taiko.
+
+        For osu!, these are the difficulties of the individual hitobjects
+        instead of the peaks of each section.
         """
 
     @property
@@ -1311,7 +1336,7 @@ class BeatmapAttributes:
     @property
     def clock_rate(self) -> float: ...
     @property
-    def ar_hit_window(self) -> float:
+    def ar_hit_window(self) -> float | None:
         """
         Hit window for approach rate i.e. TimePreempt in milliseconds.
 
@@ -1319,7 +1344,7 @@ class BeatmapAttributes:
         """
 
     @property
-    def od_perfect_hit_window(self) -> float:
+    def od_perfect_hit_window(self) -> float | None:
         """
         Perfect hit window for overall difficulty i.e. time to hit a "Perfect"
         in milliseconds.
@@ -1328,7 +1353,7 @@ class BeatmapAttributes:
         """
 
     @property
-    def od_great_hit_window(self) -> float:
+    def od_great_hit_window(self) -> float | None:
         """
         Great hit window for overall difficulty i.e. time to hit a 300 ("Great")
         in milliseconds.
@@ -1337,7 +1362,7 @@ class BeatmapAttributes:
         """
 
     @property
-    def od_good_hit_window(self) -> float:
+    def od_good_hit_window(self) -> float | None:
         """
         Good hit window for overall difficulty i.e. time to hit a 200 ("Good")
         in milliseconds.
@@ -1346,7 +1371,7 @@ class BeatmapAttributes:
         """
 
     @property
-    def od_ok_hit_window(self) -> float:
+    def od_ok_hit_window(self) -> float | None:
         """
         Ok hit window for overall difficulty i.e. time to hit a 100 ("Ok") in
         milliseconds.
@@ -1355,7 +1380,7 @@ class BeatmapAttributes:
         """
 
     @property
-    def od_meh_hit_window(self) -> float:
+    def od_meh_hit_window(self) -> float | None:
         """
         Meh hit window for overall difficulty i.e. time to hit a 50 ("Meh") in
         milliseconds.
