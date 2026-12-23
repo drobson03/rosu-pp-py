@@ -1,3 +1,50 @@
+# Unreleased
+
+Updated all modes' difficulty and performance calculation. See osu!'s newspost for more info: <https://osu.ppy.sh/home/news/2026-07-03-performance-points-star-rating-updates>
+
+rosu-pp changelog: <https://github.com/drobson03/rosu-pp/blob/update/latest-osu/CHANGELOG.md>
+
+No class, method, property, or kwarg was removed or renamed but some values have
+a different meaning.
+
+### Changed
+
+- For osu!, the lists `aim`, `aim_no_sliders`, `speed`, and `reading` of
+  `Strains` contain one value per hitobject, excluding the first one, instead of
+  the strain peaks of each section. `Strains.section_length` only applies to
+  `flashlight` which is now empty if the flashlight mod is not enabled.
+- `HitResultGenerator.Fast` now generates the same hitresults for osu!taiko,
+  osu!catch, and osu!mania as osu-tools does. For osu!taiko and osu!catch scores
+  with misses, the given accuracy only applies to objects that were not missed.
+- If no `HitResultGenerator` is specified, `Closest` is used for osu!taiko, just
+  like in rosu-pp. All other modes still use `Fast`.
+- `DifficultyAttributes.legacy_score_base_multiplier` is always based on the full
+  map without mods
+- The clock rate of WindUp, WindDown, and AdaptiveSpeed is their initial rate
+
+### Added
+
+- New properties for osu!:
+  - `DifficultyAttributes.reading` (previously only for osu!taiko)
+  - `DifficultyAttributes.reading_difficult_note_count`
+  - `PerformanceAttributes.pp_reading`
+  - `Strains.reading` (previously only for osu!taiko)
+- `Performance` has a new kwarg `state` and method `set_state` to specify all
+  hitresults and the max combo through a `ScoreState`
+- `Performance` has a new kwarg `hitresult_generator`
+- New method `GradualPerformance.last` to process all remaining hitobjects
+
+### Fixed
+
+- The Mirror mod is no longer ignored if mods are specified as a string
+- pyi stub:
+  - Removed `DifficultyAttributes.single_color_stamina` which never existed
+  - Added `GradualDifficulty.__next__`
+  - Added the kwarg `map` of `BeatmapAttributesBuilder`
+  - The hit windows of `BeatmapAttributes` and `ScoreState.legacy_total_score`
+    may be `None`
+  - Fixed parameter names and missing default values
+
 # v4.0.2 (2026-04-22)
 
 - Fixed a bug causing difficulty settings to not be applied

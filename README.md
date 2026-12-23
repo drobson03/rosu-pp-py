@@ -5,25 +5,28 @@ Library to calculate difficulty and performance attributes for all [osu!] modes.
 This is a python binding to the [Rust] library [rosu-pp] which was bootstrapped through [PyO3].
 As such, its performance is much faster than a native python library.
 
+This is a fork of [MaxOhn/rosu-pp-py] which builds against [a fork of rosu-pp][rosu-pp-fork]
+to follow osu!'s latest difficulty and performance calculation. It is not published on PyPI.
+
 ## Usage
 
 The library exposes multiple classes:
-- [`Beatmap`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L48-L119): Parsed `.osu` file
-- [`GameMode`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L22-L30)
+- [`Beatmap`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L66-L137): Parsed `.osu` file
+- [`GameMode`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L22-L30)
 - Calculators
-  - [`Difficulty`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L121-L274): Class to calculate difficulty attributes, strains, or create gradual calculators
-  - [`Performance`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L276-L493): Performance attributes calculator
-  - [`GradualDifficulty`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L495-L519): Calculator to calculate difficulty attributes after each hitobject
-  - [`GradualPerformance`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L521-L546): Calculator to calculate performance attributes after each hitresult
-  - [`BeatmapAttributesBuilder`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L548-L667): Beatmap attributes calculator
+  - [`Difficulty`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L139-L295): Class to calculate difficulty attributes, strains, or create gradual calculators
+  - [`Performance`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L297-L539): Performance attributes calculator
+  - [`GradualDifficulty`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L541-L566): Calculator to calculate difficulty attributes after each hitobject
+  - [`GradualPerformance`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L568-L599): Calculator to calculate performance attributes after each hitresult
+  - [`BeatmapAttributesBuilder`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L601-L725): Beatmap attributes calculator
 - Results
-  - [`DifficultyAttributes`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L750-L1079)
-  - [`Strains`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L1202-L1284): Strain values of a difficulty calculation, suitable to plot difficulty over time
-  - [`PerformanceAttributes`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L1081-L1200)
-  - [`BeatmapAttributes`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L1286-L1364)
-- [`HitResultPriority`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L32-L38): Passed to `Performance`, decides whether specified accuracy should be realized through good or bad hitresults
-- [`HitResultGenerator`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L40-L46): Passed to `Performance`, decides how hitresults are being generated
-- [`ScoreState`](https://github.com/drobson03/rosu-pp-py/blob/16f13c533a05e8b74010c58073b49a7b5fc214be/rosu_pp_py.pyi#L669-L748): Hitresults and max combo of a score, found in `PerformanceAttributes` and passed to gradual calculators
+  - [`DifficultyAttributes`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L808-L1133)
+  - [`Strains`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L1256-L1349): Strain values of a difficulty calculation, suitable to plot difficulty over time
+  - [`PerformanceAttributes`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L1135-L1254)
+  - [`BeatmapAttributes`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L1351-L1429)
+- [`HitResultPriority`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L32-L38): Passed to `Performance`, decides whether specified accuracy should be realized through good or bad hitresults
+- [`HitResultGenerator`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L40-L64): Passed to `Performance`, decides how hitresults are being generated
+- [`ScoreState`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L727-L806): Hitresults and max combo of a score, found in `PerformanceAttributes` and passed to gradual calculators
 
 ## Example
 
@@ -67,8 +70,12 @@ perf.set_od(5, False)
 # hitresults that match the given accuracy as close as possible.
 perf.set_hitresult_generator(rosu.HitResultGenerator.Closest, rosu.GameMode.Osu)
 # Especially for mania, 'Closest' might be too slow in general so let's use
-# 'Fast' instead (which is the default anyway for all modes if unspecified).
+# 'Fast' instead. If unspecified, 'Closest' is used for taiko and 'Fast' for all
+# other modes.
 perf.set_hitresult_generator(rosu.HitResultGenerator.Fast, rosu.GameMode.Mania)
+
+# All hitresults can also be specified at once through a `ScoreState`, e.g. the
+# one of previously calculated attributes: perf.set_state(attrs.state)
 
 # Calculate for the map
 attrs = perf.calculate(map)
@@ -131,6 +138,8 @@ while True:
 
     print(f'PP: {attrs.pp}')
     i += 1
+
+# To skip to the end, use `gradual_perf.last(state)`
 ```
 
 ## Mods
@@ -175,19 +184,14 @@ mods = json.loads(mods_json) # Traceable, HalfTime
 
 Installing rosu-pp-py requires a [supported version of Python and Rust](https://github.com/PyO3/PyO3#usage).
 
-If a [pre-built wheel](https://pypi.org/project/rosu-pp-py/#files) is available for your architecture, you can even skip the Rust part.
-
-Once [Python] and (optionally) [Rust](https://www.rust-lang.org/learn/get-started) are ready to go, you can install the project with pip:
+Once [Python] and [Rust](https://www.rust-lang.org/learn/get-started) are ready to go, you can install this fork with pip:
 
 ```sh
-$ pip install rosu-pp-py
+$ pip install git+https://github.com/drobson03/rosu-pp-py@lazer-20260706
 ```
 
-or
-
-```
-$ pip install git+https://github.com/MaxOhn/rosu-pp-py
-```
+Note that `pip install rosu-pp-py` installs the original library instead, which has
+[pre-built wheels](https://pypi.org/project/rosu-pp-py/#files) but does not include this fork's changes.
 
 ## Learn More
 - [rosu-pp]
@@ -197,5 +201,7 @@ $ pip install git+https://github.com/MaxOhn/rosu-pp-py
 [osu!]: https://osu.ppy.sh/home
 [Rust]: https://www.rust-lang.org
 [rosu-pp]: https://github.com/MaxOhn/rosu-pp
+[rosu-pp-fork]: https://github.com/drobson03/rosu-pp
+[MaxOhn/rosu-pp-py]: https://github.com/MaxOhn/rosu-pp-py
 [PyO3]: https://github.com/PyO3/pyo3
 [Python]: https://www.python.org/downloads/
