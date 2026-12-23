@@ -23,6 +23,7 @@ MODES = [
     rosu.GameMode.Catch,
     rosu.GameMode.Mania,
 ]
+GENERATORS = [rosu.HitResultGenerator.Fast, rosu.HitResultGenerator.Closest]
 RENAMED = {"pp_acc": "pp_accuracy"}
 SCORE_KEYS = ("accuracy", "combo", "misses", "legacy_total_score")
 
@@ -106,6 +107,10 @@ def test_performance(case, debug):
 
     difficulty = rosu.Difficulty(mods=args["mods"], lazer=bool(args["lazer"]))
     perf = rosu.Performance(mods=args["mods"], lazer=bool(args["lazer"]), **score)
+
+    if "generator" in args:
+        perf.set_hitresult_generator(GENERATORS[args["generator"]])
+
     from_map = perf.calculate(map)
 
     expected = parse_fields(debug)

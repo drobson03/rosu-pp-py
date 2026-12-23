@@ -9,7 +9,9 @@
 //! ```
 
 use rosu_pp::{
-    model::mode::GameMode, Beatmap, Difficulty, GradualDifficulty, GradualPerformance, Performance,
+    any::hitresult_generator::{Closest, Fast},
+    model::mode::GameMode,
+    Beatmap, Difficulty, GradualDifficulty, GradualPerformance, Performance,
 };
 
 /// Map id, target mode, combo of a score that's not a full combo
@@ -63,6 +65,19 @@ fn main() {
                 let state = perf.generate_state();
                 println!("state {case} {score}\t{state:?}");
                 println!("performance {case} {score}\t{:?}", perf.calculate());
+
+                if mods == 0 {
+                    let perf = Performance::new(&map)
+                        .difficulty(difficulty.clone())
+                        .accuracy(90.0)
+                        .misses(3);
+
+                    let fast = perf.clone().hitresult_generator::<Fast>().generate_state();
+                    println!("state {case} accuracy=90 misses=3 generator=0\t{fast:?}");
+
+                    let closest = perf.hitresult_generator::<Closest>().generate_state();
+                    println!("state {case} accuracy=90 misses=3 generator=1\t{closest:?}");
+                }
 
                 let n = PASSED_OBJECTS as usize - 1;
 

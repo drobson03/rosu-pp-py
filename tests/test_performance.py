@@ -161,6 +161,24 @@ class TestPerformanceCalculate:
         perf = rosu.Performance(accuracy=75.6, hitresult_generator=closest)
         assert repr(perf.calculate(map).state) == closest_state
 
+    @pytest.mark.parametrize(
+        ("id", "generator"),
+        [
+            (2785319, rosu.HitResultGenerator.Fast),
+            (1028484, rosu.HitResultGenerator.Closest),
+            (2118524, rosu.HitResultGenerator.Fast),
+            (1638954, rosu.HitResultGenerator.Fast),
+        ],
+    )
+    def test_default_hitresult_generator(self, perf, id, generator):
+        map = rosu.Beatmap(path=str(FIXTURES / f"{id}.osu"))
+
+        perf.set_accuracy(83.3)
+        perf.set_misses(3)
+        default = repr(perf.calculate(map).state)
+        perf.set_hitresult_generator(generator, map.mode)
+        assert repr(perf.calculate(map).state) == default
+
     def test_calculate_invalid_arg_raises(self, perf):
         with pytest.raises(ArgsError):
             perf.calculate("invalid")

@@ -40,10 +40,28 @@ class HitResultPriority(Enum):
 class HitResultGenerator(Enum):
     """
     A specific implementation of hitresult generation.
+
+    If none is specified, `Closest` is used for osu!taiko and `Fast` for all
+    other modes.
     """
 
     Fast = 0
+    """
+    Generate hitresults as fast as possible.
+
+    For osu!taiko, osu!catch, and osu!mania, this generates the same hitresults
+    as osu-tools' `simulate` command. Note that osu-tools applies the accuracy
+    of osu!taiko and osu!catch scores only to objects that are not misses.
+    Hence, if there are misses, the resulting accuracy is lower than the
+    specified one.
+    """
+
     Closest = 1
+    """
+    Generate hitresults whose accuracy is as close as possible to the specified
+    one, including misses. This may be significantly slower than `Fast`,
+    especially for osu!mania.
+    """
 
 class Beatmap:
     """
@@ -141,6 +159,9 @@ class Difficulty:
 
             If none is specified, it will take the clock rate based on the mods
             i.e. 1.5 for DT, 0.75 for HT and 1.0 otherwise.
+
+            For mods with a variable clock rate, i.e. WindUp, WindDown, and
+            AdaptiveSpeed, it is their initial rate.
 
             Clamped between 0.01 and 100.
         `'ar': float`
@@ -297,6 +318,9 @@ class Performance:
             If none is specified, it will take the clock rate based on the mods
             i.e. 1.5 for DT, 0.75 for HT and 1.0 otherwise.
 
+            For mods with a variable clock rate, i.e. WindUp, WindDown, and
+            AdaptiveSpeed, it is their initial rate.
+
             Clamped between 0.01 and 100.
         `'ar': float`
             Override a beatmap's approach rate.
@@ -410,7 +434,8 @@ class Performance:
 
             Use `set_hitresult_generator` to specify it for a single mode.
 
-            Defaults to `HitResultGenerator.Fast`.
+            Defaults to `HitResultGenerator.Closest` for osu!taiko and
+            `HitResultGenerator.Fast` for all other modes.
     """
 
     def __init__(self, **kwargs) -> None: ...
@@ -602,6 +627,9 @@ class BeatmapAttributesBuilder:
 
             If none is specified, it will take the clock rate based on the mods
             i.e. 1.5 for DT, 0.75 for HT and 1.0 otherwise.
+
+            For mods with a variable clock rate, i.e. WindUp, WindDown, and
+            AdaptiveSpeed, it is their initial rate.
 
             Clamped between 0.01 and 100.
         `'ar': float`
@@ -899,6 +927,10 @@ class DifficultyAttributes:
     @property
     def legacy_score_base_multiplier(self) -> float | None:
         """
+        The multiplier for legacy scores.
+
+        Always based on the full map without mods, even for partial plays.
+
         Only available for osu!.
         """
 
@@ -1226,7 +1258,13 @@ class Strains:
     The result of calculating the strains of a beatmap.
 
     Suitable to plot the difficulty over time.
+
+    For osu!, the lists `aim`, `aim_no_sliders`, `speed`, and `reading` contain
+    one value for each hitobject except for the first one i.e. the value at
+    index `i` belongs to the hitobject at index `i + 1`. All other lists contain
+    one value for each section of `section_length` milliseconds.
     """
+
     @property
     def mode(self) -> GameMode:
         """
@@ -1237,30 +1275,34 @@ class Strains:
     def section_length(self) -> float:
         """
         Time inbetween two strains in ms.
+
+        For osu!, this only applies to `flashlight`.
         """
 
     @property
     def aim(self) -> list[float] | None:
         """
-        Strain peaks of the aim skill in osu!
+        Difficulty of each hitobject for the aim skill in osu!
         """
 
     @property
     def aim_no_sliders(self) -> list[float] | None:
         """
-        Strain peaks of the aim skill without sliders in osu!
+        Difficulty of each hitobject for the aim skill without sliders in osu!
         """
 
     @property
     def speed(self) -> list[float] | None:
         """
-        Difficulties of the individual hitobjects of the speed skill in osu!
+        Difficulty of each hitobject for the speed skill in osu!
         """
 
     @property
     def flashlight(self) -> list[float] | None:
         """
         Strain peaks of the flashlight skill in osu!
+
+        Empty if the flashlight mod is not enabled.
         """
 
     @property
@@ -1272,10 +1314,8 @@ class Strains:
     @property
     def reading(self) -> list[float] | None:
         """
-        Strain values of the reading skill in osu! and osu!taiko.
-
-        For osu!, these are the difficulties of the individual hitobjects
-        instead of the peaks of each section.
+        Difficulty of each hitobject for the reading skill in osu! or strain
+        peaks of the reading skill in osu!taiko.
         """
 
     @property

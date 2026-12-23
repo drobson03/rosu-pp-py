@@ -76,6 +76,22 @@ class TestDifficultyCalculate:
         assert strains is not None
         assert strains.mode == rosu.GameMode.Osu
 
+    def test_osu_strains_per_object(self, osu_map):
+        strains = rosu.Difficulty(mods="FL").strains(osu_map)
+
+        for name in ("aim", "aim_no_sliders", "speed", "reading"):
+            assert len(getattr(strains, name)) == osu_map.n_objects - 1, name
+
+        assert strains.flashlight
+        assert rosu.Difficulty().strains(osu_map).flashlight == []
+
+    @pytest.mark.parametrize("mod", ["WU", "WD", "AS"])
+    def test_variable_clock_rate(self, osu_map, mod):
+        mods = {"acronym": mod, "settings": {"initial_rate": 1.3}}
+        attrs = rosu.Difficulty(mods=mods).calculate(osu_map)
+        expected = rosu.Difficulty(clock_rate=1.3).calculate(osu_map)
+        assert attrs.stars == expected.stars
+
 
 class TestDifficultyGradual:
     def test_gradual_difficulty(self, diff, osu_map):

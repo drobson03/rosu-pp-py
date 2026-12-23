@@ -6,7 +6,7 @@ use pyo3::{
 };
 use rosu_pp::{
     any::{
-        hitresult_generator::{Closest, Composable, Fast},
+        hitresult_generator::{Closest, Fast},
         DifficultyAttributes, HitResultPriority,
     },
     model::mode::GameMode,
@@ -378,36 +378,12 @@ impl PyPerformance {
             perf = perf.legacy_total_score(*legacy_total_score);
         }
 
-        // Bridging runtime values to compile-time types
-        macro_rules! apply_hitresult_generator {
-            // Entry: pass all 4 indices as a "remaining" list
-            () => {
-                apply_hitresult_generator!(@step [0, 1, 2, 3] [])
-            };
-
-            // Still have indices to process
-            ( @step [ $i:tt $(, $rest:tt )* ] [ $( $acc:ty ),* ] ) => {
-                match hitresult_generators[$i] {
-                    None | Some(PyHitResultGenerator::Fast) => {
-                        apply_hitresult_generator!(
-                            @step [$($rest),*] [$($acc,)* Fast]
-                        )
-                    }
-                    Some(PyHitResultGenerator::Closest) => {
-                        apply_hitresult_generator!(
-                            @step [$($rest),*] [$($acc,)* Closest]
-                        )
-                    }
-                }
-            };
-
-            // No indices left: emit the call
-            ( @step [] [$osu:ty, $taiko:ty, $catch:ty, $mania:ty] ) => {
-                perf.hitresult_generator::<Composable<$osu, $taiko, $catch, $mania>>()
-            };
-        }
-
-        perf = apply_hitresult_generator!();
+        // Without a specified generator, rosu-pp decides based on the mode
+        perf = match hitresult_generators[PyGameMode::from(mode) as usize] {
+            None => perf,
+            Some(PyHitResultGenerator::Fast) => perf.hitresult_generator::<Fast>(),
+            Some(PyHitResultGenerator::Closest) => perf.hitresult_generator::<Closest>(),
+        };
 
         Ok(perf)
     }
@@ -431,9 +407,8 @@ impl From<PyHitResultPriority> for HitResultPriority {
 }
 
 #[pyclass(eq, eq_int, name = "HitResultGenerator", from_py_object)]
-#[derive(Copy, Clone, Debug, Default, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 pub enum PyHitResultGenerator {
-    #[default]
     Fast,
     Closest,
 }
