@@ -12,6 +12,15 @@ description = "Difficulty and performance calculation for osu!"
 name = "rosu_pp_py"
 crate-type = ["cdylib"]
 
+[features]
+# Only there to exclude the example from `cargo test`. Examples also link the
+# extension module, which requires additional linker arguments on macOS.
+reference = []
+
+[[example]]
+name = "reference"
+required-features = ["reference"]
+
 [dependencies]
 pyo3 = { version = "0.28", features = ["extension-module", "macros"] }
 rosu-mods = { version = "0.4.0", default-features = false, features = ["serde"] }
