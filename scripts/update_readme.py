@@ -1,23 +1,41 @@
 #!/usr/bin/env python3
-"""Update all commit SHAs and line numbers in README.md based on rosu_pp_py.pyi."""
+"""Update all commit SHAs and line numbers in README.md based on rosu_pp_py.pyi.
+
+The links point to the repository of the `origin` remote, at the last commit
+that changed `rosu_pp_py.pyi`. That commit needs to be pushed for the links to
+work and must not be rebased or squashed afterwards.
+"""
 
 import ast
-import json
 import re
-import urllib.request
+import subprocess
+import sys
 from pathlib import Path
 
-REPO = "MaxOhn/rosu-pp-py"
-BRANCH = "main"
 README = Path("README.md")
 PYI = Path("rosu_pp_py.pyi")
 
 
+def git(*args: str) -> str:
+    return subprocess.run(
+        ["git", *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
+
+
+def get_repo() -> str:
+    """Return the `owner/name` of the `origin` remote."""
+    url = git("remote", "get-url", "origin")
+    m = re.search(r"github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$", url)
+    if m is None:
+        sys.exit(f"origin is not a GitHub repository: {url}")
+    return m.group(1)
+
+
 def get_latest_sha() -> str:
-    url = f"https://api.github.com/repos/{REPO}/commits/{BRANCH}"
-    req = urllib.request.Request(url, headers={"User-Agent": "readme-updater"})
-    with urllib.request.urlopen(req) as resp:
-        return json.load(resp)["sha"]
+    """Return the last commit that changed the .pyi file."""
+    if git("status", "--porcelain", "--", str(PYI)):
+        sys.exit(f"{PYI} has uncommitted changes, commit them first")
+    return git("log", "-1", "--format=%H", "--", str(PYI))
 
 
 def get_line_ranges(pyi_path: Path) -> dict[str, tuple[int, int]]:
@@ -42,27 +60,22 @@ def get_line_ranges(pyi_path: Path) -> dict[str, tuple[int, int]]:
     return ranges
 
 
-def update_readme(sha: str, ranges: dict[str, tuple[int, int]]) -> None:
+def update_readme(repo: str, sha: str, ranges: dict[str, tuple[int, int]]) -> None:
     content = README.read_text()
 
     md_link = re.compile(
-        r"\[`?(\w+)`?\]\("
-        rf"(https://github\.com/{re.escape(REPO)}/blob/[0-9a-f]{{7,40}}/[^)]+)"
+        r"\[`(\w+)`\]\("
+        rf"https://github\.com/[^/]+/[^/]+/blob/[^/]+/{re.escape(PYI.name)}#[^)]+"
         r"\)"
     )
 
     def replace(m: re.Match) -> str:
         name = m.group(1)
-        old_url = m.group(2)
-        new_url = re.sub(
-            rf"(github\.com/{re.escape(REPO)}/blob/)[0-9a-f]{{7,40}}",
-            rf"\g<1>{sha}",
-            old_url,
-        )
-        if name in ranges:
-            start, end = ranges[name]
-            new_url = re.sub(r"#L\d+(?:-L\d+)?$", f"#L{start}-L{end}", new_url)
-        return f"[`{name}`]({new_url})"
+        if name not in ranges:
+            sys.exit(f"README.md links to `{name}` which is not in {PYI}")
+        start, end = ranges[name]
+        url = f"https://github.com/{repo}/blob/{sha}/{PYI.name}#L{start}-L{end}"
+        return f"[`{name}`]({url})"
 
     updated = md_link.sub(replace, content)
 
@@ -71,14 +84,11 @@ def update_readme(sha: str, ranges: dict[str, tuple[int, int]]) -> None:
         return
 
     README.write_text(updated)
-    print(f"README updated (SHA: {sha[:7]}).")
-    for m in md_link.finditer(content):
+    print(f"README updated ({repo}, SHA: {sha[:7]}).")
+    for m in md_link.finditer(updated):
         name = m.group(1)
-        if name in ranges:
-            print(f"  {name}: L{ranges[name][0]}-L{ranges[name][1]}")
+        print(f"  {name}: L{ranges[name][0]}-L{ranges[name][1]}")
 
 
 if __name__ == "__main__":
-    sha = get_latest_sha()
-    ranges = get_line_ranges(PYI)
-    update_readme(sha, ranges)
+    update_readme(get_repo(), get_latest_sha(), get_line_ranges(PYI))
