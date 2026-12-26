@@ -11,22 +11,22 @@ to follow osu!'s latest difficulty and performance calculation. It is not publis
 ## Usage
 
 The library exposes multiple classes:
-- [`Beatmap`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L66-L137): Parsed `.osu` file
-- [`GameMode`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L22-L30)
+- [`Beatmap`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L66-L137): Parsed `.osu` file
+- [`GameMode`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L22-L30)
 - Calculators
-  - [`Difficulty`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L139-L295): Class to calculate difficulty attributes, strains, or create gradual calculators
-  - [`Performance`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L297-L539): Performance attributes calculator
-  - [`GradualDifficulty`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L541-L566): Calculator to calculate difficulty attributes after each hitobject
-  - [`GradualPerformance`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L568-L599): Calculator to calculate performance attributes after each hitresult
-  - [`BeatmapAttributesBuilder`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L601-L725): Beatmap attributes calculator
+  - [`Difficulty`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L139-L295): Class to calculate difficulty attributes, strains, or create gradual calculators
+  - [`Performance`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L297-L540): Performance attributes calculator
+  - [`GradualDifficulty`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L542-L567): Calculator to calculate difficulty attributes after each hitobject
+  - [`GradualPerformance`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L569-L600): Calculator to calculate performance attributes after each hitresult
+  - [`BeatmapAttributesBuilder`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L602-L726): Beatmap attributes calculator
 - Results
-  - [`DifficultyAttributes`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L808-L1133)
-  - [`Strains`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L1256-L1349): Strain values of a difficulty calculation, suitable to plot difficulty over time
-  - [`PerformanceAttributes`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L1135-L1254)
-  - [`BeatmapAttributes`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L1351-L1429)
-- [`HitResultPriority`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L32-L38): Passed to `Performance`, decides whether specified accuracy should be realized through good or bad hitresults
-- [`HitResultGenerator`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L40-L64): Passed to `Performance`, decides how hitresults are being generated
-- [`ScoreState`](https://github.com/drobson03/rosu-pp-py/blob/718e78493097620dbb6ba9b059eacfeac4737e52/rosu_pp_py.pyi#L727-L806): Hitresults and max combo of a score, found in `PerformanceAttributes` and passed to gradual calculators
+  - [`DifficultyAttributes`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L810-L1135)
+  - [`Strains`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L1258-L1365): Strain values of a difficulty calculation, suitable to plot difficulty over time
+  - [`PerformanceAttributes`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L1137-L1256)
+  - [`BeatmapAttributes`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L1367-L1445)
+- [`HitResultPriority`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L32-L38): Passed to `Performance`, decides whether specified accuracy should be realized through good or bad hitresults
+- [`HitResultGenerator`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L40-L64): Passed to `Performance`, decides how hitresults are being generated
+- [`ScoreState`](https://github.com/drobson03/rosu-pp-py/blob/ca7e180dfa0bbe6dbcd55d3b9c4efe1d79a56546/rosu_pp_py.pyi#L728-L808): Hitresults and max combo of a score, found in `PerformanceAttributes` and passed to gradual calculators
 
 ## Example
 
