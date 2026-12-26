@@ -24,8 +24,8 @@ required-features = ["reference"]
 [dependencies]
 pyo3 = { version = "0.28", features = ["extension-module", "macros"] }
 rosu-mods = { version = "0.4.0", default-features = false, features = ["serde"] }
-# Must go back to the branch `lazer-20260706` once that contains the update
-rosu-pp = { git = "https://github.com/drobson03/rosu-pp", branch = "update/latest-osu", features = ["sync"] }
+# Temporary branch, must go back to `lazer-20260706` once that contains the update
+rosu-pp = { git = "https://github.com/drobson03/rosu-pp", branch = "latest-osu-stack", features = ["sync"] }
 serde = { version = "1.0.203" }
 
 [profile.release]

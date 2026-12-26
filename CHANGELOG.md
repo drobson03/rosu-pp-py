@@ -2,17 +2,19 @@
 
 Updated all modes' difficulty and performance calculation. See osu!'s newspost for more info: <https://osu.ppy.sh/home/news/2026-07-03-performance-points-star-rating-updates>
 
-rosu-pp changelog: <https://github.com/drobson03/rosu-pp/blob/update/latest-osu/CHANGELOG.md>
+rosu-pp changes: <https://github.com/drobson03/rosu-pp/commits/latest-osu-stack>
 
 No class, method, property, or kwarg was removed or renamed but some values have
 a different meaning.
 
 ### Changed
 
-- For osu!, the lists `aim`, `aim_no_sliders`, `speed`, and `reading` of
-  `Strains` contain one value per hitobject, excluding the first one, instead of
-  the strain peaks of each section. `Strains.section_length` only applies to
-  `flashlight` which is now empty if the flashlight mod is not enabled.
+- For osu!, most lists of `Strains` no longer contain one value for each section
+  of `Strains.section_length` milliseconds. That only applies to `flashlight`.
+  - `aim` and `aim_no_sliders` contain the peaks of sections with varying
+    lengths, sorted from hardest to easiest instead of in order of time. For
+    long maps, only the hardest sections are included.
+  - `speed` contains one value per hitobject, excluding the first one
 - `HitResultGenerator.Fast` now generates the same hitresults for osu!taiko,
   osu!catch, and osu!mania as osu-tools does. For osu!taiko and osu!catch scores
   with misses, the given accuracy only applies to objects that were not missed.
@@ -28,7 +30,8 @@ a different meaning.
   - `DifficultyAttributes.reading` (previously only for osu!taiko)
   - `DifficultyAttributes.reading_difficult_note_count`
   - `PerformanceAttributes.pp_reading`
-  - `Strains.reading` (previously only for osu!taiko)
+  - `Strains.reading` (previously only for osu!taiko). Contains the difficulties
+    of hitobjects, leaving out those without any reading difficulty.
 - `Performance` has a new kwarg `state` and method `set_state` to specify all
   hitresults and the max combo through a `ScoreState`
 - `Performance` has a new kwarg `hitresult_generator`

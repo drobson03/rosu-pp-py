@@ -217,7 +217,7 @@ dependencies = [
 [[package]]
 name = "rosu-pp"
 version = "4.0.1"
-source = "git+https://github.com/drobson03/rosu-pp?branch=update%2Flatest-osu#c2519c7fe5db911773bfb43473d4e9930558c3e8"
+source = "git+https://github.com/drobson03/rosu-pp?branch=latest-osu-stack#577c314948179bdcb9fd353ab3218fa7e1cc816e"
 dependencies = [
  "divan",
  "rosu-map",

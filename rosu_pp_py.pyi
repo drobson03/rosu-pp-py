@@ -424,7 +424,8 @@ class Performance:
         `'legacy_total_score': int`
             Specify the legacy total score of a play.
 
-            Only relevant for osu!standard.
+            Only relevant for osu!standard. If the score is unknown, use `None`
+            instead of 0.
         `'hitresult_priority': HitResultPriority`
             Specify how hitresults should be generated.
 
@@ -802,7 +803,8 @@ class ScoreState:
     """
     Legacy total score.
 
-    Only relevant for osu!standard.
+    Only relevant for osu!standard. If the score is unknown, use `None` instead
+    of 0.
     """
 
 class DifficultyAttributes:
@@ -1257,12 +1259,12 @@ class Strains:
     """
     The result of calculating the strains of a beatmap.
 
-    Suitable to plot the difficulty over time.
+    Suitable to plot the difficulty over time, except for the lists `aim`,
+    `aim_no_sliders`, and `reading` of osu! whose values cannot be assigned to a
+    point in time.
 
-    For osu!, the lists `aim`, `aim_no_sliders`, `speed`, and `reading` contain
-    one value for each hitobject except for the first one i.e. the value at
-    index `i` belongs to the hitobject at index `i + 1`. All other lists contain
-    one value for each section of `section_length` milliseconds.
+    Unless specified otherwise, lists contain one value for each section of
+    `section_length` milliseconds, in order of time.
     """
 
     @property
@@ -1276,25 +1278,35 @@ class Strains:
         """
         Time inbetween two strains in ms.
 
-        For osu!, this only applies to `flashlight`.
+        For osu!, this only applies to `flashlight`, even though the value is
+        available without the flashlight mod too.
         """
 
     @property
     def aim(self) -> list[float] | None:
         """
-        Difficulty of each hitobject for the aim skill in osu!
+        Strain peaks of the aim skill in osu!
+
+        The peaks belong to sections of varying lengths and are sorted from
+        hardest to easiest i.e. they are *not* in order of time. For long maps,
+        only the hardest sections are included.
         """
 
     @property
     def aim_no_sliders(self) -> list[float] | None:
         """
-        Difficulty of each hitobject for the aim skill without sliders in osu!
+        Strain peaks of the aim skill without sliders in osu!
+
+        Same format as `aim` but the amount of values may differ.
         """
 
     @property
     def speed(self) -> list[float] | None:
         """
         Difficulty of each hitobject for the speed skill in osu!
+
+        Contains one value for each hitobject except for the first one i.e. the
+        value at index `i` belongs to the hitobject at index `i + 1`.
         """
 
     @property
@@ -1302,7 +1314,7 @@ class Strains:
         """
         Strain peaks of the flashlight skill in osu!
 
-        Empty if the flashlight mod is not enabled.
+        All values are 0 if the flashlight mod is not enabled.
         """
 
     @property
@@ -1314,8 +1326,12 @@ class Strains:
     @property
     def reading(self) -> list[float] | None:
         """
-        Difficulty of each hitobject for the reading skill in osu! or strain
-        peaks of the reading skill in osu!taiko.
+        Strain peaks of the reading skill in osu!taiko or difficulties of
+        hitobjects for the reading skill in osu!
+
+        For osu!, the values are in order of time but hitobjects without any
+        reading difficulty are left out so indices do not correspond to
+        hitobjects. The first values are scaled down.
         """
 
     @property
