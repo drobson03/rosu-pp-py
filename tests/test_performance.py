@@ -186,3 +186,37 @@ class TestPerformanceCalculate:
     def test_difficulty_builder(self, perf):
         diff = perf.difficulty()
         assert diff is not None
+
+
+class TestPerformanceLegacyTotalScore:
+    # Output of osu-tools (d75057ee4e) with osu! 6d791db986:
+    # simulate osu 2785319.osu -m CL --goods 21 --mehs 3 --combo 300
+    # --legacy-total-score <score>
+    @pytest.mark.parametrize(
+        ("score", "pp", "effective_miss_count", "score_based_miss_count"),
+        [
+            (None, 159.80177303278924, 2.919, None),
+            (0, 159.80177303278924, 2.919, None),
+            (1, 110.62516809287807, 14.557447665165437, 14.557447665165437),
+            (3456789, 149.36303218960953, 4.0159843131098425, 4.0159843131098425),
+        ],
+    )
+    def test_matches_osu_tools(
+        self, score, pp, effective_miss_count, score_based_miss_count
+    ):
+        map = rosu.Beatmap(path="tests/fixtures/2785319.osu")
+        kwargs = {"n300": 577, "n100": 21, "n50": 3, "misses": 0, "combo": 300}
+        perf = rosu.Performance(lazer=False, legacy_total_score=score, **kwargs)
+        attrs = perf.calculate(map)
+
+        assert attrs.pp == pytest.approx(pp, rel=1e-9)
+        assert attrs.effective_miss_count == pytest.approx(
+            effective_miss_count, rel=1e-9
+        )
+
+        if score_based_miss_count is None:
+            assert attrs.score_based_estimated_miss_count is None
+        else:
+            assert attrs.score_based_estimated_miss_count == pytest.approx(
+                score_based_miss_count, rel=1e-9
+            )

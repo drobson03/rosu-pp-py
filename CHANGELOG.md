@@ -40,6 +40,8 @@ a different meaning.
 ### Fixed
 
 - The Mirror mod is no longer ignored if mods are specified as a string
+- A `legacy_total_score` of 0 is treated as if none was specified, like in osu!
+- osu!mania hold notes without a colon after their end time are no longer dropped
 - pyi stub:
   - Removed `DifficultyAttributes.single_color_stamina` which never existed
   - Added `GradualDifficulty.__next__`

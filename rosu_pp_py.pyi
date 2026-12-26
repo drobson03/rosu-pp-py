@@ -424,8 +424,7 @@ class Performance:
         `'legacy_total_score': int`
             Specify the legacy total score of a play.
 
-            Only relevant for osu!standard. If the score is unknown, use `None`
-            instead of 0.
+            Only relevant for osu!standard.
         `'hitresult_priority': HitResultPriority`
             Specify how hitresults should be generated.
 
@@ -803,8 +802,7 @@ class ScoreState:
     """
     Legacy total score.
 
-    Only relevant for osu!standard. If the score is unknown, use `None` instead
-    of 0.
+    Only relevant for osu!standard.
     """
 
 class DifficultyAttributes:
